@@ -48,3 +48,93 @@ Conserver les informations de tout les utilisateurs.
 - Une réservation est réglée par zéro ou un paiement ; un paiement porte sur une seule réservation.
 - Une évaluation est écrite par un utilisateur,a un autre utilisateur et concerne un trajet.
 - Un trajet a zéro ou plusieurs préférences ; une préférence peut s'appliquer à plusieurs trajets
+
+## Modele logique
+
+@startuml covoiturage_logique
+skinparam classIconStyle true
+skinparam linetype ortho
+hide empty methods
+hide empty fields
+
+entity Utilisateur {
+    * id_utilisateur : INT
+    --
+    * nom : VARCHAR
+    * prenom : VARCHAR
+    * courriel : VARCHAR
+    *  telephone : VARCHAR
+    * date_inscription : DATE
+}
+
+entity Vehicule {
+    * id_vehicule : INT
+    --
+    * immatriculation : VARCHAR
+    * marque : VARCHAR
+    * modele : VARCHAR
+    * couleur : VARCHAR
+    * nb_places : INT
+}
+
+entity Ville {
+    * id_ville : INT
+    --
+    * nom : VARCHAR
+    * province : VARCHAR
+}
+
+entity Trajet {
+    * id_trajet : INT
+    --
+    * date_heure_depart : DATETIME
+    * places_offertes : INT
+    * prix_par_place : DECIMAL
+    * statut : VARCHAR
+}
+
+entity Reservation {
+    * id_reservation : INT
+    --
+    * date_reservation : DATETIME
+    * nb_places : INT
+    * statut : VARCHAR
+}
+
+entity Paiement {
+    * id_paiement : INT
+    --
+    * montant : DECIMAL
+    * date_paiement : DATETIME
+    * mode_paiement : VARCHAR
+}
+
+entity Evaluation {
+    * id_evaluation : INT
+    --
+    * note : INT
+    * commentaire : VARCHAR
+    * date_evaluation : DATE
+}
+
+entity Preference {
+    * id_preference : INT
+    --
+    * libelle : VARCHAR
+}
+
+Utilisateur "1" -- "0..*" Vehicule : possède >
+Utilisateur "1" -- "0..*" Trajet : offre >
+Trajet "0..*" -- "1" Vehicule : utilise >
+Trajet "0..*" -- "1" Ville : part de >
+Trajet "0..*" -- "1" Ville : arrive à >
+Utilisateur "1" -- "0..*" Reservation : fait >
+Trajet "1" -- "0..*" Reservation : reçoit >
+Reservation "1" -- "0..1" Paiement : est réglée par >
+Utilisateur "1" -- "0..*" Evaluation : écrit >
+Evaluation "0..*" -- "1" Utilisateur : vise >
+Evaluation "0..*" -- "1" Trajet : concerne >
+Trajet "0..*" -- "0..*" Preference : a >
+@enduml
+
+## Modele physique
