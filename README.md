@@ -138,3 +138,108 @@ Trajet "0..*" -- "0..*" Preference : a >
 @enduml
 
 ## Modele physique
+
+@startuml covoiturage_physique
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PK(x) <u>x</u>
+!define FK(x) <i>x</i>
+skinparam classIconStyle false
+hide empty methods
+hide empty fields
+
+TABLE(utilisateur, "utilisateur") {
+    *PK(id_utilisateur) : INT
+    --
+    *nom : VARCHAR(50)
+    *prenom : VARCHAR(50)
+    *courriel : VARCHAR(100)
+    telephone : VARCHAR(20)
+    *date_inscription : DATE
+}
+
+TABLE(vehicule, "vehicule") {
+    *PK(id_vehicule) : INT
+    --
+    *FK(id_proprietaire) : INT
+    *immatriculation : VARCHAR(10)
+    *marque : VARCHAR(30)
+    *modele : VARCHAR(30)
+    couleur : VARCHAR(20)
+    *nb_places : INT
+}
+
+TABLE(ville, "ville") {
+    *PK(id_ville) : INT
+    --
+    *nom : VARCHAR(50)
+    *province : VARCHAR(30)
+}
+
+TABLE(trajet, "trajet") {
+    *PK(id_trajet) : INT
+    --
+    *FK(id_conducteur) : INT
+    *FK(id_vehicule) : INT
+    *FK(id_ville_depart) : INT
+    *FK(id_ville_arrivee) : INT
+    *date_heure_depart : TIMESTAMP
+    *places_offertes : INT
+    *prix_par_place : DECIMAL(6,2)
+    *statut : VARCHAR(20)
+}
+
+TABLE(reservation, "reservation") {
+    *PK(id_reservation) : INT
+    --
+    *FK(id_passager) : INT
+    *FK(id_trajet) : INT
+    *date_reservation : TIMESTAMP
+    *nb_places : INT
+    *statut : VARCHAR(20)
+}
+
+TABLE(paiement, "paiement") {
+    *PK(id_paiement) : INT
+    --
+    *FK(id_reservation) : INT
+    *montant : DECIMAL(8,2)
+    *date_paiement : TIMESTAMP
+    *mode_paiement : VARCHAR(20)
+}
+
+TABLE(evaluation, "evaluation") {
+    *PK(id_evaluation) : INT
+    --
+    *FK(id_auteur) : INT
+    *FK(id_cible) : INT
+    *FK(id_trajet) : INT
+    *note : INT
+    commentaire : VARCHAR(500)
+    *date_evaluation : DATE
+}
+
+TABLE(preference, "preference") {
+    *PK(id_preference) : INT
+    --
+    *libelle : VARCHAR(50)
+}
+
+TABLE(trajet_preference, "trajet_preference") {
+    *PK(FK(id_trajet)) : INT
+    *PK(FK(id_preference)) : INT
+}
+
+utilisateur "1" -- "0..*" vehicule : id_proprietaire >
+utilisateur "1" -- "0..*" trajet : id_conducteur >
+vehicule "1" -- "0..*" trajet : id_vehicule >
+ville "1" -- "0..*" trajet : id_ville_depart >
+ville "1" -- "0..*" trajet : id_ville_arrivee >
+utilisateur "1" -- "0..*" reservation : id_passager >
+trajet "1" -- "0..*" reservation : id_trajet >
+reservation "1" -- "0..1" paiement : id_reservation >
+utilisateur "1" -- "0..*" evaluation : id_auteur >
+utilisateur "1" -- "0..*" evaluation : id_cible >
+trajet "1" -- "0..*" evaluation : id_trajet >
+trajet "1" -- "0..*" trajet_preference : id_trajet >
+preference "1" -- "0..*" trajet_preference : id_preference >
+@enduml
