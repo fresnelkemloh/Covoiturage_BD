@@ -1,3 +1,4 @@
+-- 2440103 Fresnel foguimgang kemloh
 drop schema if exists covoiturage cascade;
 create schema covoiturage;
 set search_path to covoiturage;

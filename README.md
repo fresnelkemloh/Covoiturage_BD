@@ -1,5 +1,7 @@
 # Base de donnee pour le covoiturage
 
+Auteur: Fresnel Foguimgang kemloh DA:2440103
+
 ## Description générale
 
 ### Contexte et objectifs de la base de données
@@ -137,6 +139,10 @@ Evaluation "0..*" -- "1" Trajet : concerne >
 Trajet "0..*" -- "0..*" Preference : a >
 @enduml
 
+### covoiturage_logique.png
+
+![covoiturage_logique.png](doc/covoiturage_logique.png)
+
 ## Modele physique
 
 @startuml covoiturage_physique
@@ -243,3 +249,54 @@ trajet "1" -- "0..*" evaluation : id_trajet >
 trajet "1" -- "0..*" trajet_preference : id_trajet >
 preference "1" -- "0..*" trajet_preference : id_preference >
 @enduml
+
+### covoiturage_physique.png
+
+![covoiturage_physique.png](doc/covoiturage_physique.png)
+
+
+## Guide d'installation et d'utilisation
+
+- Installer PostgreSQL
+- Creer son compte en prenant le soin de noter le mots de passe quelque part
+- Connecter sa base de donne postgreSQL avec ton ide, de preference pycharm ou datagrip
+- connecter sa base de donneer son ide
+- executer le fichier covoiturage_create.sql
+- executer le fichier de donnee covoiturage_insert.sql
+- executer covoiturage_select.sql pour voir les requettes
+
+
+## Exemples de requêtes commentées
+
+### Requete 1
+select u.prenom, u.nom, r.id_reservation
+from utilisateur u
+         left outer join reservation r on u.id_utilisateur = r.id_passager;
+### Explication
+Affiche tous les utilisateurs avec leurs réservations. Avec un left outer join, les
+utilisateurs qui n'ont jamais réservé sont gardés : leur colonne id_reservation sont vide.
+
+### Requete 2
+select id_trajet, prix_par_place
+from trajet
+where prix_par_place > (select avg(prix_par_place) from trajet);
+### Explication
+Affiche les trajets plus chers que le prix moyen. La sous-requête entre parenthèses est calculée en premier lieu: elle donne le
+prix moyen de tous les trajets. La requête principale garde ensuite les trajets dont le prix est plus
+élevé que la moyenne calcule
+
+### Requete 3
+select u.prenom, u.nom, e.note
+from utilisateur u
+         inner join evaluation e on u.id_utilisateur = e.id_cible
+where e.note > (select avg(note) from evaluation)
+order by u.nom;
+### Explication
+Affiche les utilisateurs qui ont reçu une note plus haute que la note moyenne. le inner join relie chaque évaluation à l'utilisateur
+la sous-requête calcule la note moyenne de toutes les évaluations, le where garde seulement les évaluations dont la note dépasse la moyenne calculee
+le order by trie le résultat par nom.
+
+## Ressources
+
+- license : https://opensource.org/license/mit
+- donne du covoiturage_insert: ia
